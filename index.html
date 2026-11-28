@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arcade // Tecnomarema</title>
+  <style>
+    :root {
+      --bg-cosmos: #05030d;
+      --bg-panel: #0b071a;
+      --bg-card: #130c2b;
+      --bg-card-hover: #1b113d;
+      --marema-mint: #12f693;
+      --marema-purple: #cf30ff;
+      --marema-mint-soft: rgba(18, 246, 147, 0.14);
+      --marema-purple-soft: rgba(207, 48, 255, 0.16);
+      --text-main: #f6f2ff;
+      --text-muted: #a699cc;
+      --danger: #ff3366;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 20% 15%, rgba(207, 48, 255, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(18, 246, 147, 0.14), transparent 45%),
+        var(--bg-cosmos);
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra superior */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid rgba(207, 48, 255, 0.35);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand-link {
+      color: var(--marema-mint);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-link span {
+      color: var(--marema-purple);
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--marema-mint);
+      box-shadow: 0 0 10px var(--marema-mint);
+      display: inline-block;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+    }
+
+    .nav-btn {
+      text-decoration: none;
+      background: var(--marema-purple-soft);
+      border: 1px solid rgba(207, 48, 255, 0.55);
+      color: var(--marema-mint);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(18, 246, 147, 0.18);
+      border-color: var(--marema-mint);
+    }
+
+    /* Hero / Consigna principal */
+    .hero {
+      max-width: 920px;
+      margin: 28px auto 12px;
+      padding: 0 18px;
+      text-align: center;
+    }
+
+    .promo-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 6px;
+      background: var(--marema-mint-soft);
+      border: 1px solid rgba(18, 246, 147, 0.45);
+      color: var(--marema-mint);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: clamp(20px, 3.6vw, 30px);
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      text-shadow: 0 0 18px rgba(207, 48, 255, 0.25);
+    }
+
+    .hero h1 span {
+      color: var(--marema-mint);
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.65;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* Grilla de juegos */
+    .main-container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 18px 44px;
+      flex: 1;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      background: var(--bg-panel);
+      border: 1px solid rgba(207, 48, 255, 0.36);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--marema-mint);
+      background: var(--bg-card);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.75),
+        0 0 20px rgba(18, 246, 147, 0.14);
+    }
+
+    /* Imagen de referencia */
+    .game-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #080514;
+      border-bottom: 1px solid rgba(207, 48, 255, 0.25);
+      overflow: hidden;
+    }
+
+    .game-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .game-card:hover .game-media img {
+      transform: scale(1.04);
+    }
+
+    .reward-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(8, 5, 20, 0.9);
+      border: 1px solid var(--marema-mint);
+      color: var(--marema-mint);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Cuerpo de tarjeta */
+    .game-content {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .game-sector {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--marema-purple);
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .game-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .game-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 14px;
+      flex: 1;
+    }
+
+    .play-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 9px 12px;
+      background: var(--marema-mint-soft);
+      border: 1px solid var(--marema-mint);
+      color: var(--marema-mint);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      border-radius: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .play-btn:hover {
+      background: var(--marema-mint);
+      color: var(--bg-cosmos);
+    }
+
+    /* Footer */
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      background: #070412;
+      border-top: 1px solid rgba(207, 48, 255, 0.22);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .keycap {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(18, 246, 147, 0.45);
+      background: rgba(18, 246, 147, 0.12);
+      color: var(--marema-mint);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <a class="brand-link" href="https://tecnomarema.com.ar/" target="_blank" rel="noopener noreferrer">
+      <span class="brand-dot"></span>
+      TECNOMAREMA<span>.COM.AR</span> // ARCADE
+    </a>
+    <div class="nav-actions">
+      <a href="https://tecnomarema.com.ar/" class="nav-btn">← INICIO</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="promo-tag">★ DESAFÍOS & BENEFICIOS TECNOMAREMA</div>
+    <h1>JUGÁ Y GANÁ <span>DESCUENTOS</span> EN TECNOMAREMA</h1>
+    <p>
+      Elegí un sector, superá el desafío y desbloqueá cupones promocionales para tus próximos cursos en Tecnomarema.
+    </p>
+  </section>
+
+  <main class="main-container">
+    <div class="games-grid" id="gamesGrid">
+
+      <!-- 1. El Coya Jujeño -->
+      <article class="game-card">
+        <div class="game-media">
+          <span class="reward-pill">CUPÓN OFF</span>
+          <img
+            src="img/el-coya-jujeño.jpeg"
+            alt="El Coya Jujeño - 20 niveles por Jujuy"
+            onerror="this.src='https://placehold.co/600x375/130c2b/12f693?text=EL+COYA+JUJE%C3%91O'"
+          />
+        </div>
+        <div class="game-content">
+          <div class="game-sector">SECTOR 01 // AVENTURA JUJEÑA</div>
+          <h2 class="game-title">El Coya Jujeño</h2>
+          <p class="game-desc">Superá 20 desafíos por Purmamarca, Laguna de Yala, Río Blanco y Termas de Reyes para ganar un cupón de descuento.</p>
+          <a href="juegos/el-coya-jujeño.html" class="play-btn">▶ JUGAR Y GANAR</a>
+        </div>
+      </article>
+
+      <!-- 2. Cosmas Tower -->
+      <article class="game-card">
+        <div class="game-media">
+          <span class="reward-pill">CUPÓN OFF</span>
+          <img
+            src="img/cosmas-tower.jpeg"
+            alt="Referencia Cosmas Tower"
+            onerror="this.src='https://placehold.co/600x375/130c2b/cf30ff?text=COSMAS+TOWER'"
+          />
+        </div>
+        <div class="game-content">
+          <div class="game-sector">SECTOR 02 // TORRE</div>
+          <h2 class="game-title">Cosmas Tower</h2>
+          <p class="game-desc">Escalá pisos, esquivá riesgos y sumá puntaje para desbloquear tu beneficio.</p>
+          <a href="juegos/cosmas-tower.html" class="play-btn">▶ JUGAR Y GANAR</a>
+        </div>
+      </article>
+
+      <!-- 3. Cyber Bomber -->
+      <article class="game-card">
+        <div class="game-media">
+          <span class="reward-pill">CUPÓN OFF</span>
+          <img
+            src="img/cyber-bomber.jpeg"
+            alt="Referencia Cyber Bomber"
+            onerror="this.src='https://placehold.co/600x375/130c2b/12f693?text=CYBER+BOMBER'"
+          />
+        </div>
+        <div class="game-content">
+          <div class="game-sector">SECTOR 03 // LABERINTO</div>
+          <h2 class="game-title">Cyber Bomber</h2>
+          <p class="game-desc">Colocá bombas con precisión, despejá el mapa y ganá descuentos en Tecnomarema.</p>
+          <a href="juegos/cyber-bomber.html" class="play-btn">▶ JUGAR Y GANAR</a>
+        </div>
+      </article>
+
+      <!-- 4. Gravity Flip -->
+      <article class="game-card">
+        <div class="game-media">
+          <span class="reward-pill">CUPÓN OFF</span>
+          <img
+            src="img/gravity-flip.jpeg"
+            alt="Referencia Gravity Flip"
+            onerror="this.src='https://placehold.co/600x375/130c2b/cf30ff?text=GRAVITY+FLIP'"
+          />
+        </div>
+        <div class="game-content">
+          <div class="game-sector">SECTOR 04 // REFLEJOS</div>
+          <h2 class="game-title">Gravity Flip</h2>
+          <p class="game-desc">Invertí la gravedad en el instante justo y superá tramos de alta velocidad.</p>
+          <a href="juegos/gravity-flip.html" class="play-btn">▶ JUGAR Y GANAR</a>
+        </div>
+      </article>
+
+      <!-- 5. Neon Pac Dash -->
+      <article class="game-card">
+        <div class="game-media">
+          <span class="reward-pill">CUPÓN OFF</span>
+          <img
+            src="img/neon-pac-dash.jpeg"
+            alt="Referencia Neon Pac Dash"
+            onerror="this.src='https://placehold.co/600x375/130c2b/12f693?text=NEON+PAC+DASH'"
+          />
+        </div>
+        <div class="game-content">
+          <div class="game-sector">SECTOR 05 // CLÁSICO</div>
+          <h2 class="game-title">Neon Pac Dash</h2>
+          <p class="game-desc">Recolectá energía en el circuito neón sin que te alcancen y ganá tu cupón.</p>
+          <a href="juegos/neon-pac-dash.html" class="play-btn">▶ JUGAR Y GANAR</a>
+        </div>
+      </article>
+
+      <!-- 6. Pixel Worm -->
+      <article class="game-card">
+        <div class="game-media">
+          <span class="reward-pill">50% OFF</span>
+          <img
+            src="img/pixel-worm.jpeg"
+            alt="Referencia Pixel Worm"
+            onerror="this.src='https://placehold.co/600x375/130c2b/cf30ff?text=PIXEL+WORM'"
+          />
+        </div>
+        <div class="game-content">
+          <div class="game-sector">SECTOR 06 // MATRIX CÓSMICA</div>
+          <h2 class="game-title">Pixel Worm</h2>
+          <p class="game-desc">Superá los 20 sectores consumiendo píxeles neón y desbloqueá tu descuento.</p>
+          <a href="juegos/pixel-worm.html" class="play-btn">▶ JUGAR Y GANAR</a>
+        </div>
+      </article>
+
+      <!-- 7. Portal Jumper -->
+      <article class="game-card">
+        <div class="game-media">
+          <span class="reward-pill">CUPÓN OFF</span>
+          <img
+            src="img/portal-jumper.jpeg"
+            alt="Referencia Portal Jumper"
+            onerror="this.src='https://placehold.co/600x375/130c2b/12f693?text=PORTAL+JUMPER'"
+          />
+        </div>
+        <div class="game-content">
+          <div class="game-sector">SECTOR 07 // PLATAFORMAS</div>
+          <h2 class="game-title">Portal Jumper</h2>
+          <p class="game-desc">Saltá entre portales, completá el recorrido y reclamá descuentos en cursos.</p>
+          <a href="juegos/portal-jumper.html" class="play-btn">▶ JUGAR Y GANAR</a>
+        </div>
+      </article>
+
+      <!-- 8. Pixel Line -->
+      <article class="game-card">
+        <div class="game-media">
+          <span class="reward-pill">CUPÓN OFF</span>
+          <img
+            src="img/pixel-line.jpeg"
+            alt="Referencia Pixel Line"
+            onerror="this.src='https://placehold.co/600x375/130c2b/cf30ff?text=PIXEL+LINE'"
+          />
+        </div>
+        <div class="game-content">
+          <div class="game-sector">SECTOR 08 // LÍNEAS CÓSMICAS</div>
+          <h2 class="game-title">Pixel Line</h2>
+          <p class="game-desc">Rotá y acomodá piezas neón en 20 sectores continuos para desbloquear tu cupón.</p>
+          <a href="juegos/pixel-line.html" class="play-btn">▶ JUGAR Y GANAR</a>
+        </div>
+      </article>
+
+      <!-- 9. Sky Shots -->
+      <article class="game-card">
+        <div class="game-media">
+          <span class="reward-pill">CUPÓN OFF</span>
+          <img
+            src="img/sky-shots.jpeg"
+            alt="Referencia Sky Shots"
+            onerror="this.src='https://placehold.co/600x375/130c2b/12f693?text=SKY+SHOTS'"
+          />
+        </div>
+        <div class="game-content">
+          <div class="game-sector">SECTOR 09 // ENJAMBRE CÓSMICO</div>
+          <h2 class="game-title">Sky Shots</h2>
+          <p class="game-desc">Esquivá picadas y disparos, derribá los drones de los 20 sectores y ganá tu descuento.</p>
+          <a href="juegos/sky-shots.html" class="play-btn">▶ JUGAR Y GANAR</a>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+  <footer class="footer-bar">
+    <div><span class="keycap">TECNOMAREMA</span> Jugá, aprendé y ganá descuentos.</div>
+    <div>ARCADE SYSTEM // 9 JUEGOS</div>
+  </footer>
+
+</body>
+</html>
